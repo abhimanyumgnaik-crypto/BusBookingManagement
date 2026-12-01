@@ -1,0 +1,25 @@
+body {
+    background-color: #f4f6f9;
+}
+
+.app-navbar {
+    background: linear-gradient(90deg, #1f3a5f, #2c5282);
+}
+
+.card-header {
+    background-color: #fff;
+}
+
+.table thead th {
+    white-space: nowrap;
+}
+
+.route-arrow {
+    color: #6c757d;
+}
+
+.empty-row td {
+    padding: 2rem;
+    text-align: center;
+    color: #6c757d;
+}
