@@ -1,0 +1,345 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bus Management System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=11">
+</head>
+<body>
+  <!-- Header -->
+  <header class="app-header">
+    <div class="container d-flex flex-wrap align-items-center justify-content-between gap-3">
+      <a class="brand-wrap text-decoration-none" href="#">
+        <div class="brand-icon"><i class="bi bi-bus-front-fill"></i></div>
+        <div>
+          <div class="brand-name">Bus Management System</div>
+          <div class="brand-tagline">Online Ticket Reservation &amp; Fleet Portal</div>
+        </div>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <button class="btn btn-light btn-sm fw-semibold px-3 py-2" type="button" data-bs-toggle="modal" data-bs-target="#busFareModal">
+          <i class="bi bi-plus-circle-fill text-primary me-1"></i>Add / Update Bus Fare
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Search Banner -->
+  <section class="hero-banner">
+    <div class="container">
+      <div class="hero-text">
+        <h1 class="h4 fw-bold mb-1">Book Bus Tickets &amp; Manage Reservations</h1>
+        <p class="mb-0 small opacity-75">Select route, travel date, and bus to view live seat availability and issue instant tickets.</p>
+      </div>
+    </div>
+  </section>
+
+  <main class="container main-wrap">
+    <div id="alertBox"></div>
+
+    <!-- Summary Strip -->
+    <div class="row g-4 mb-4">
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="summary-card">
+          <div>
+            <div class="summary-label">Total Bookings</div>
+            <div class="summary-value" id="statTotal">0</div>
+          </div>
+          <div class="summary-icon icon-blue"><i class="bi bi-ticket-perforated-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="summary-card">
+          <div>
+            <div class="summary-label">Today's Journeys</div>
+            <div class="summary-value" id="statToday">0</div>
+          </div>
+          <div class="summary-icon icon-green"><i class="bi bi-calendar2-check-fill"></i></div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="summary-card">
+          <div>
+            <div class="summary-label">Upcoming Trips</div>
+            <div class="summary-value" id="statUpcoming">0</div>
+          </div>
+          <div class="summary-icon icon-amber"><i class="bi bi-clock-history"></i></div>
+        </div>
+      </div>
+      <div class="col-12 col-sm-6 col-lg-3">
+        <div class="summary-card">
+          <div>
+            <div class="summary-label">Available Fleet</div>
+            <div class="summary-value" id="statFleet">0</div>
+          </div>
+          <div class="summary-icon icon-indigo"><i class="bi bi-bus-front"></i></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4 align-items-start">
+      <!-- Left Column: Ticket Booking Form -->
+      <div class="col-12 col-lg-5">
+        <div class="content-card" id="bookingFormCard">
+          <div class="content-card-header">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-ticket-detailed text-primary"></i>
+              <h2 class="h6 fw-bold mb-0" id="formTitle">Book Bus Ticket</h2>
+            </div>
+            <button type="button" class="btn btn-sm btn-outline-secondary px-3" id="resetBtn">Reset</button>
+          </div>
+
+          <div class="card-body p-4">
+            <form id="bookingForm" novalidate>
+              <input type="hidden" id="bookingId">
+
+              <!-- Route Inputs with Swap -->
+              <div class="route-box mb-4">
+                <div class="row g-3 align-items-end">
+                  <div class="col-12 col-sm-5">
+                    <label class="form-label" for="source">From <span class="text-danger">*</span></label>
+                    <div class="ac-wrap">
+                      <input type="text" class="form-control" id="source" maxlength="50" placeholder="Leaving from" required>
+                      <div class="invalid-feedback">Origin city is required.</div>
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-2 text-center pb-1">
+                    <button type="button" class="btn btn-swap" id="swapBtn" title="Swap cities" aria-label="Swap From and To">
+                      <i class="bi bi-arrow-left-right"></i>
+                    </button>
+                  </div>
+                  <div class="col-12 col-sm-5">
+                    <label class="form-label" for="destination">To <span class="text-danger">*</span></label>
+                    <div class="ac-wrap">
+                      <input type="text" class="form-control" id="destination" maxlength="50" placeholder="Going to" required>
+                      <div class="invalid-feedback">Destination city is required.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Date & Bus Selection -->
+              <div class="row g-3 mb-2">
+                <div class="col-12 col-sm-6">
+                  <label class="form-label" for="travelDate">Journey Date <span class="text-danger">*</span></label>
+                  <input type="date" class="form-control" id="travelDate" required>
+                  <div class="invalid-feedback">Select today or a future date.</div>
+                </div>
+                <div class="col-12 col-sm-6">
+                  <div class="d-flex justify-content-between align-items-center">
+                    <label class="form-label" for="busNumber">Select Bus <span class="text-danger">*</span></label>
+                    <button type="button" class="btn btn-link btn-sm p-0 text-primary text-decoration-none fw-semibold" data-bs-toggle="modal" data-bs-target="#busFareModal">+ Add Bus</button>
+                  </div>
+                  <select class="form-select" id="busNumber" aria-describedby="busAvailability" disabled required>
+                    <option value="">Select date first</option>
+                  </select>
+                  <div class="invalid-feedback">Please select a bus.</div>
+                </div>
+              </div>
+              <div id="busAvailability" class="form-text mb-4" role="status">Choose a journey date to load available buses.</div>
+
+              <!-- Passenger Name -->
+              <div class="mb-4">
+                <label class="form-label" for="passengerName">Passenger Name <span class="text-danger">*</span></label>
+                <input type="text" class="form-control" id="passengerName" maxlength="100" placeholder="Enter passenger full name" autocomplete="off" required>
+                <div class="invalid-feedback">Enter a valid passenger name.</div>
+              </div>
+
+              <!-- Interactive Bus Seat Layout -->
+              <div class="mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                  <label class="form-label mb-0" for="seatNumber">Select Coach Seat <span class="text-danger">*</span></label>
+                  <span class="seat-badge" id="seatSelectionBadge">No seat selected</span>
+                </div>
+
+                <div class="seat-legend mb-3">
+                  <span><i class="legend-seat free"></i> Available</span>
+                  <span><i class="legend-seat chosen"></i> Selected</span>
+                  <span><i class="legend-seat taken"></i> Booked</span>
+                </div>
+
+                <div class="bus-chassis">
+                  <div class="bus-windshield">FRONT WINDSHIELD</div>
+                  <div class="bus-front-strip">
+                    <span class="door-tag"><i class="bi bi-door-open me-1"></i>ENTRY</span>
+                    <span class="driver-tag">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="9"></circle>
+                        <circle cx="12" cy="12" r="2.5"></circle>
+                        <line x1="12" y1="3" x2="12" y2="9.5"></line>
+                        <line x1="4.2" y1="16.5" x2="9.8" y2="13.2"></line>
+                        <line x1="19.8" y1="16.5" x2="14.2" y2="13.2"></line>
+                      </svg>
+                      DRIVER
+                    </span>
+                  </div>
+                  <div class="deck-label">LOWER DECK &middot; 2&times;2 SEATER (50 SEATS)</div>
+                  <div id="seatMap" class="seat-map" aria-label="Bus seat map"></div>
+                </div>
+
+                <div id="seatStatus" class="seat-status-bar mt-2" aria-live="polite">
+                  <i class="bi bi-info-circle me-1"></i>Loading coach seat layout...
+                </div>
+                <input type="number" class="form-control visually-hidden" id="seatNumber" min="1" max="50" required>
+              </div>
+
+              <!-- Realistic Fare & Ticket Summary Card -->
+              <div class="ticket-summary-card mb-4">
+                <div class="ticket-summary-top">
+                  <div>
+                    <div class="ticket-summary-title">Fare &amp; Ticket Summary</div>
+                    <div class="ticket-summary-meta" id="fareMetaText">Select a bus &amp; seat to calculate fare</div>
+                  </div>
+                  <span class="ticket-summary-pill" id="fareBusTag">NO BUS</span>
+                </div>
+                <div class="ticket-summary-divider"></div>
+                <div class="ticket-summary-bottom">
+                  <div>
+                    <div class="fw-semibold text-dark small">Total Payable</div>
+                    <div class="text-muted" style="font-size: 0.75rem;">Base seat fare &middot; Instant e-ticket</div>
+                  </div>
+                  <div class="fare-price">
+                    <span class="currency-symbol">&#8377;</span>
+                    <input type="number" id="ticketFare" min="0.01" step="0.01" readonly required placeholder="0.00">
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="btn btn-brand btn-book w-100 fw-semibold" id="submitBtn">
+                <i class="bi bi-ticket-perforated-fill me-2"></i>Confirm &amp; Book Ticket
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Filter & Bookings Table -->
+      <div class="col-12 col-lg-7">
+        <!-- Search & Filter Card -->
+        <div class="content-card mb-4">
+          <div class="content-card-header">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-search text-primary"></i>
+              <h2 class="h6 fw-bold mb-0">Search Reservations</h2>
+            </div>
+            <button class="btn btn-sm btn-outline-secondary px-3" id="showAllBtn" type="button">Show All</button>
+          </div>
+          <div class="card-body p-4">
+            <div class="row g-3">
+              <!-- Row 1: Route Search (Full Width with proper gap between From and To) -->
+              <div class="col-12">
+                <label class="form-label small text-muted mb-2">Search by Route</label>
+                <div class="row g-2 align-items-center">
+                  <div class="col-12 col-sm-5">
+                    <div class="ac-wrap">
+                      <input type="text" class="form-control" id="rSource" placeholder="From city">
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-5">
+                    <div class="ac-wrap">
+                      <input type="text" class="form-control" id="rDest" placeholder="To city">
+                    </div>
+                  </div>
+                  <div class="col-12 col-sm-2">
+                    <button class="btn btn-brand w-100" id="routeBtn" type="button" title="Search route">
+                      <i class="bi bi-search me-1"></i>Find
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Row 2: Travel Date & Passenger Search side-by-side with generous width -->
+              <div class="col-12 col-md-6">
+                <label class="form-label small text-muted mb-2">Search by Travel Date</label>
+                <div class="input-group">
+                  <input type="date" class="form-control" id="rDate">
+                  <button class="btn btn-brand px-3" id="dateBtn" type="button" title="Search date">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+              <div class="col-12 col-md-6">
+                <label class="form-label small text-muted mb-2">Search by Passenger</label>
+                <div class="input-group">
+                  <input type="text" class="form-control" id="rPassenger" placeholder="Passenger name">
+                  <button class="btn btn-brand px-3" id="passengerBtn" type="button" title="Search passenger">
+                    <i class="bi bi-search"></i>
+                  </button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Bookings Table Card -->
+        <div class="content-card">
+          <div class="content-card-header">
+            <div class="d-flex align-items-center gap-2">
+              <i class="bi bi-journal-text text-primary"></i>
+              <h2 class="h6 fw-bold mb-0" id="tableTitle">All Bookings (0)</h2>
+            </div>
+            <div id="loader" class="spinner-border spinner-border-sm text-primary" role="status"></div>
+          </div>
+          <div class="table-responsive table-container">
+            <table class="table table-hover align-middle mb-0">
+              <thead>
+                <tr>
+                  <th>Ticket ID</th>
+                  <th>Passenger</th>
+                  <th>Bus No.</th>
+                  <th>Route</th>
+                  <th>Date</th>
+                  <th>Seat</th>
+                  <th>Fare</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody id="bookingTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer text-center">
+    Bus Management System &middot; Spring Boot &amp; MySQL Mini Project
+  </footer>
+
+  <!-- Modal: Add or Update Bus Fare -->
+  <div class="modal fade" id="busFareModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-sm">
+      <div class="modal-content border-0 shadow">
+        <form id="busFareForm" novalidate>
+          <div class="modal-header">
+            <h2 class="modal-title h6 fw-bold">Configure Bus &amp; Fare</h2>
+            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+          </div>
+          <div class="modal-body p-4">
+            <div class="mb-3">
+              <label class="form-label" for="fareBusNumber">Bus Number</label>
+              <input type="text" class="form-control text-uppercase" id="fareBusNumber" maxlength="20" placeholder="KA19-F1234" required>
+              <div class="invalid-feedback">Enter a valid bus number.</div>
+            </div>
+            <div>
+              <label class="form-label" for="farePerSeat">Fare Per Seat (&#8377;)</label>
+              <input type="number" class="form-control" id="farePerSeat" min="0.01" step="0.01" placeholder="850.00" required>
+              <div class="invalid-feedback">Enter a valid fare amount.</div>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-sm btn-light" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-sm btn-brand">Save Bus</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js?v=11"></script>
+</body>
+</html>
